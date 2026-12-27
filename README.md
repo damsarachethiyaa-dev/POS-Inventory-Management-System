@@ -28,7 +28,7 @@
   </p>
 
   <p>
-    <img src="docs/readme-stats.svg" width="606" alt="Downloads, latest release v1.0.0, MIT open source" />
+    <img src="docs/readme-stats.svg" width="606" alt="Downloads, latest release v2.0.0, MIT open source" />
   </p>
 
 
