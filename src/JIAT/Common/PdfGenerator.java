@@ -16,12 +16,10 @@ public class PdfGenerator {
     public static String generateBill(String orderId, int totalPaid, JTable cartTable) {
         String dest = InventoryUtils.BILL_PATH + orderId + ".pdf";
 
-        try {
-            InventoryUtils.ensureBillDirectory();
+        InventoryUtils.ensureBillDirectory();
 
-            PdfWriter writer = new PdfWriter(dest);
-            PdfDocument pdfDoc = new PdfDocument(writer);
-            Document doc = new Document(pdfDoc);
+        // try-with-resources so a failure never leaves the file locked
+        try (Document doc = new Document(new PdfDocument(new PdfWriter(dest)))) {
 
             // Header
             doc.add(new Paragraph("Inventory Management System")
@@ -60,8 +58,6 @@ public class PdfGenerator {
             doc.add(table);
             doc.add(new Paragraph("----------------------------------------------------------------------------"));
             doc.add(new Paragraph("Thank you, please visit again").setTextAlignment(TextAlignment.CENTER));
-
-            doc.close();
         } catch (Exception e) {
             e.printStackTrace();
             return null;

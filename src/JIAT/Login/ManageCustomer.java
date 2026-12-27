@@ -1,5 +1,6 @@
 package JIAT.Login;
 
+import JIAT.Common.FormUtils;
 import JIAT.Common.CustomerReportPdf;
 import JIAT.Connetion.ConnetionProvider;
 import JIAT.Connetion.InventoryUtils;
@@ -39,11 +40,13 @@ public class ManageCustomer extends javax.swing.JFrame {
      */
     public ManageCustomer() {
         initComponents();
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "Manage Customer");
+        FormUtils.setColumnWidths(tableCustomer, 50, 230, 150, 300);
+        FormUtils.makeReadOnly(tableCustomer);
     }
 
     private boolean validateFields() {
-        if (!txtName.getText().equals("") && !txtMobileNumber.getText().equals("") && !txtEmail.getText().equals("")) {
+        if (!txtName.getText().isBlank() && !txtMobileNumber.getText().isBlank() && !txtEmail.getText().isBlank()) {
             return false;
         }
         return true;
@@ -128,7 +131,7 @@ public class ManageCustomer extends javax.swing.JFrame {
         });
 
         btnClose.setBackground(new java.awt.Color(0, 0, 0));
-        btnClose.setForeground(new java.awt.Color(153, 0, 0));
+        btnClose.setForeground(new java.awt.Color(255, 102, 102));
         btnClose.setText("Close");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -137,7 +140,7 @@ public class ManageCustomer extends javax.swing.JFrame {
         });
 
         btnReset.setBackground(new java.awt.Color(0, 0, 0));
-        btnReset.setForeground(new java.awt.Color(153, 0, 0));
+        btnReset.setForeground(new java.awt.Color(255, 102, 102));
         btnReset.setText("Reset");
         btnReset.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -251,6 +254,7 @@ public class ManageCustomer extends javax.swing.JFrame {
             pst = con.prepareStatement(sql);
             rs = pst.executeQuery();
 
+            model.setRowCount(0);
             while (rs.next()) {
                 model.addRow(new Object[]{
                     rs.getString("CustomerId"),
@@ -283,18 +287,21 @@ public class ManageCustomer extends javax.swing.JFrame {
 
     private void tableCustomerMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableCustomerMouseClicked
         int index = tableCustomer.getSelectedRow();
+        if (index < 0) {
+            return;
+        }
         TableModel model = tableCustomer.getModel();
 
-        String id = model.getValueAt(index, 0).toString();
+        String id = FormUtils.cell(model, index, 0);
         customerPk = Integer.parseInt(id);
 
-        String CustomerName = model.getValueAt(index, 1).toString();
+        String CustomerName = FormUtils.cell(model, index, 1);
         txtName.setText(CustomerName);
 
-        String MobileNumber = model.getValueAt(index, 2).toString();
+        String MobileNumber = FormUtils.cell(model, index, 2);
         txtMobileNumber.setText(MobileNumber);
 
-        String Email = model.getValueAt(index, 3).toString();
+        String Email = FormUtils.cell(model, index, 3);
         txtEmail.setText(Email);
 
         btnSave.setEnabled(false);
@@ -326,7 +333,7 @@ public class ManageCustomer extends javax.swing.JFrame {
                 ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "Customer Updated Successfully");
 
-                setVisible(false);
+                dispose();
                 new ManageCustomer().setVisible(true);
 
             } catch (Exception e) {
@@ -347,14 +354,14 @@ public class ManageCustomer extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
-        setVisible(false);
+        dispose();
         new Home().setVisible(true);
 
     }//GEN-LAST:event_btnCloseActionPerformed
 
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
 
-        setVisible(false);
+        dispose();
         new ManageCustomer().setVisible(true);
     }//GEN-LAST:event_btnResetActionPerformed
 
@@ -365,21 +372,17 @@ public class ManageCustomer extends javax.swing.JFrame {
         String Email = txtEmail.getText();
 
         if (validateFields()) {
-            JOptionPane.showMessageDialog(null, "All filed are required");
+            JOptionPane.showMessageDialog(null, "All fields are required");
         } else {
-            Connection con = null;
-            PreparedStatement pst = null;
-            ResultSet rs = null;
-            try {
-                con = ConnetionProvider.getInstance().getConnection();
-                PreparedStatement ps = con.prepareStatement("insert into customer (CustomerName,MobileNumber,Email) values(?,?,?)");
+            try (Connection con = ConnetionProvider.getInstance().getConnection();
+                 PreparedStatement ps = con.prepareStatement("insert into customer (CustomerName,MobileNumber,Email) values(?,?,?)")) {
                 ps.setString(1, CustomerName);
                 ps.setString(2, MobileNumber);
                 ps.setString(3, Email);
 
                 ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "Customer Added Successfully");
-                setVisible(false);
+                dispose();
                 new ManageCustomer().setVisible(true);
 
             } catch (Exception e) {
@@ -389,24 +392,23 @@ public class ManageCustomer extends javax.swing.JFrame {
     }//GEN-LAST:event_btnSaveActionPerformed
 
     private void loadCustomerReport() {
-        try {
-            Connection con = ConnetionProvider.getInstance().getConnection();
+        try (Connection con = ConnetionProvider.getInstance().getConnection();
             PreparedStatement pst = con.prepareStatement("SELECT CustomerID, CustomerName, MobileNumber, Email FROM customer");
-            ResultSet rs = pst.executeQuery();
+            ResultSet rs = pst.executeQuery()) {
 
             JTable reportTable = new JTable();
 
-            Vector<String> headers = new Vector();
+            Vector<String> headers = new Vector<>();
 
             headers.add("CustomerID");
             headers.add("CustomerName");
             headers.add("MobileNumber");
             headers.add("Email");
-            Vector<Vector> tableRows = new Vector();
+            Vector<Vector<String>> tableRows = new Vector<>();
 
             // Add rows to the table
             while (rs.next()) {
-                Vector<String> row = new Vector();
+                Vector<String> row = new Vector<>();
                 row.add(rs.getString("CustomerID"));
                 row.add(rs.getString("CustomerName"));
                 row.add(rs.getString("MobileNumber"));
@@ -415,16 +417,13 @@ public class ManageCustomer extends javax.swing.JFrame {
             }
             DefaultTableModel dtm = new DefaultTableModel(tableRows, headers);
             reportTable.setModel(dtm);
-            rs.close();
-            pst.close();
-            con.close();
 
             InputStream filePath = getClass().getClassLoader().getResourceAsStream("JIAT/Report/customerReport.jasper");
             if (filePath == null) {
                 JOptionPane.showMessageDialog(null, "Customer report template not found.", "Report Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            HashMap<String, Object> parameters = new HashMap();
+            HashMap<String, Object> parameters = new HashMap<>();
             JRTableModelDataSource jRTableModelDataSource = new JRTableModelDataSource(dtm);
             JasperPrint jasperPrint = JasperFillManager.fillReport(filePath, parameters, jRTableModelDataSource);
 
@@ -436,12 +435,9 @@ public class ManageCustomer extends javax.swing.JFrame {
 
             JasperViewer.viewReport(jasperPrint, false);
             JOptionPane.showMessageDialog(null, "Report saved to:\n" + outPath);
-        } catch (SQLException | JRException e) {
-//            e.printStackTrace();
-            Logs.logger.log(Level.SEVERE, "Error from load customer Report (method:loadCustomerReport)", e);
         } catch (Exception e) {
             Logs.logger.log(Level.SEVERE, "Error from load customer Report (method:loadCustomerReport)", e);
-
+            JOptionPane.showMessageDialog(null, "Error generating customer report: " + e.getMessage());
         }
 
     }

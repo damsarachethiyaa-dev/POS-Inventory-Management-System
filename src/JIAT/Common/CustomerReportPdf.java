@@ -52,42 +52,23 @@ public class CustomerReportPdf {
             table.addHeaderCell("Email");
 
             // Fetch data from database
-            Connection con = ConnetionProvider.getInstance().getConnection();
-            PreparedStatement pst = con.prepareStatement("SELECT CustomerID, CustomerName, MobileNumber, Email FROM customer");
-            ResultSet rs = pst.executeQuery();
+            try (Connection con = ConnetionProvider.getInstance().getConnection();
+                 PreparedStatement pst = con.prepareStatement("SELECT CustomerID, CustomerName, MobileNumber, Email FROM customer");
+                 ResultSet rs = pst.executeQuery()) {
 
-            
-
-            // Add rows to the table
-            while (rs.next()) {
-                
-                table.addCell(rs.getString("CustomerID"));
-                table.addCell(rs.getString("CustomerName"));
-                table.addCell(rs.getString("MobileNumber"));
-                table.addCell(rs.getString("Email"));
-                
+                // Add rows to the table
+                while (rs.next()) {
+                    for (String column : new String[]{"CustomerID", "CustomerName", "MobileNumber", "Email"}) {
+                        String value = rs.getString(column);
+                        table.addCell(value == null ? "" : value);
+                    }
+                }
             }
-            
-            rs.close();
-            pst.close();
-            con.close();
 
             document.add(table);
             document.close();
 
-            // Open PDF using Windows cmd
-            File file = new File(filePath);
-            if (!file.exists()) {
-                javax.swing.JOptionPane.showMessageDialog(null, "PDF not found: " + file.getAbsolutePath());
-                return;
-            }
-            String os = System.getProperty("os.name").toLowerCase();
-            if (os.contains("win")) {
-                String cmd = "cmd /c start \"\" \"" + file.getAbsolutePath() + "\"";
-                Runtime.getRuntime().exec(cmd);
-            } else {
-                javax.swing.JOptionPane.showMessageDialog(null, "Automatic PDF opening is only supported on Windows.");
-            }
+            PdfOpener.openPdf(filePath);
 
             System.out.println("PDF generated and opened successfully.");
 

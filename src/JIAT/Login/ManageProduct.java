@@ -1,5 +1,6 @@
 package JIAT.Login;
 
+import JIAT.Common.FormUtils;
 import JIAT.Connetion.ConnetionProvider;
 import javax.swing.JOptionPane;
 import java.sql.Connection;
@@ -22,7 +23,9 @@ public class ManageProduct extends javax.swing.JFrame {
      */
     public ManageProduct() {
         initComponents();
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "Manage Product");
+        FormUtils.setColumnWidths(tableProduct, 40, 170, 60, 60, 240, 80, 150);
+        FormUtils.makeReadOnly(tableProduct);
     }
 
     private void getALLCategory() {
@@ -58,12 +61,18 @@ public class ManageProduct extends javax.swing.JFrame {
     }
 
     private boolean valideFields(String fromType) {
-        if (fromType.equals("edit") && !txtName.getText().equals("") && !txtPrice.getText().equals("") && !txtDescription.getText().equals("")) {
+        if (fromType.equals("edit") && !txtName.getText().isBlank() && !txtPrice.getText().isBlank() && !txtDescription.getText().isBlank()) {
             return false;
-        } else if (fromType.equals("new") && !txtName.getText().equals("") && !txtPrice.getText().equals("") && !txtDescription.getText().equals("") && !txtQuantity.getText().equals("")) {
+        } else if (fromType.equals("new") && !txtName.getText().isBlank() && !txtPrice.getText().isBlank() && !txtDescription.getText().isBlank() && !txtQuantity.getText().isBlank()) {
             return false;
         }
         return true;
+    }
+
+    /** ID of the selected category, or -1 when none is selected. */
+    private int selectedCategoryId() {
+        Object item = ComboBoxCategory.getSelectedItem();
+        return item == null ? -1 : FormUtils.parseWholeNumber(item.toString().split("-", 2)[0]);
     }
 
     /**
@@ -141,7 +150,7 @@ public class ManageProduct extends javax.swing.JFrame {
         jLabel2.setText("Name");
 
         btnReset.setBackground(new java.awt.Color(0, 0, 0));
-        btnReset.setForeground(new java.awt.Color(153, 0, 0));
+        btnReset.setForeground(new java.awt.Color(255, 102, 102));
         btnReset.setText("Reset");
         btnReset.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -156,7 +165,7 @@ public class ManageProduct extends javax.swing.JFrame {
         });
 
         btnClose.setBackground(new java.awt.Color(0, 0, 0));
-        btnClose.setForeground(new java.awt.Color(153, 0, 0));
+        btnClose.setForeground(new java.awt.Color(255, 102, 102));
         btnClose.setText("Close");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -327,15 +336,18 @@ public class ManageProduct extends javax.swing.JFrame {
     private void btnSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveActionPerformed
 
         String Name = txtName.getText();
-        String Quantity = txtQuantity.getText();
-        String Price = txtPrice.getText();
+        int Quantity = FormUtils.parseWholeNumber(txtQuantity.getText());
+        int Price = FormUtils.parseWholeNumber(txtPrice.getText());
         String Description = txtDescription.getText();
-        String CategoryFK = (String) ComboBoxCategory.getSelectedItem();
+        int CategoryFK = selectedCategoryId();
 
         if (valideFields("new")) {
             JOptionPane.showMessageDialog(null, "All fields are required");
+        } else if (Price < 0 || Quantity < 0) {
+            JOptionPane.showMessageDialog(null, "Price and quantity must be whole numbers of 0 or more.");
+        } else if (CategoryFK < 0) {
+            JOptionPane.showMessageDialog(null, "Please select a category. Add one first if the list is empty.");
         } else {
-            String[] CategoryID = CategoryFK.split("-", 0); // get only ID part
             Connection con = null;
             PreparedStatement ps = null;
 
@@ -343,15 +355,15 @@ public class ManageProduct extends javax.swing.JFrame {
                 con = ConnetionProvider.getInstance().getConnection();
                 ps = con.prepareStatement("INSERT INTO product (ProductName, Quantity, Price, Description, CategoryFK) VALUES (?, ?, ?, ?, ?)");
                 ps.setString(1, Name);
-                ps.setString(2, Quantity);
-                ps.setString(3, Price);
+                ps.setInt(2, Quantity);
+                ps.setInt(3, Price);
                 ps.setString(4, Description);
-                ps.setInt(5, Integer.parseInt(CategoryID[0].trim()));
+                ps.setInt(5, CategoryFK);
 
                 ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "Product Added Successfully");
 
-                setVisible(false);
+                dispose();
                 new ManageProduct().setVisible(true);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(null, e);
@@ -374,7 +386,7 @@ public class ManageProduct extends javax.swing.JFrame {
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
 
-        setVisible(false);
+        dispose();
                         new Home().setVisible(true);
 
     }//GEN-LAST:event_btnCloseActionPerformed
@@ -390,14 +402,17 @@ public class ManageProduct extends javax.swing.JFrame {
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
 
         String Name = txtName.getText();
-        String Price = txtPrice.getText();
+        int Price = FormUtils.parseWholeNumber(txtPrice.getText());
         String Description = txtDescription.getText();
-        String CategoryFK = (String) ComboBoxCategory.getSelectedItem();
+        int CategoryFK = selectedCategoryId();
 
         if (valideFields("edit")) {
             JOptionPane.showMessageDialog(null, "All fields are required");
+        } else if (Price < 0) {
+            JOptionPane.showMessageDialog(null, "Price must be a whole number of 0 or more.");
+        } else if (CategoryFK < 0) {
+            JOptionPane.showMessageDialog(null, "Please select a category. Add one first if the list is empty.");
         } else {
-            String[] CategoryID = CategoryFK.split("-", 0); // split to get the ID only
             Connection con = null;
             PreparedStatement ps = null;
 
@@ -405,15 +420,15 @@ public class ManageProduct extends javax.swing.JFrame {
                 con = ConnetionProvider.getInstance().getConnection();
                 ps = con.prepareStatement("UPDATE product SET ProductName=?, Price=?, Description=?, CategoryFK=? WHERE ProductID=?");
                 ps.setString(1, Name);
-                ps.setString(2, Price);
+                ps.setInt(2, Price);
                 ps.setString(3, Description);
-                ps.setInt(4, Integer.parseInt(CategoryID[0].trim()));
+                ps.setInt(4, CategoryFK);
                 ps.setInt(5, productPk);
 
                 ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "Product Updated Successfully");
 
-                setVisible(false);
+                dispose();
                 new ManageProduct().setVisible(true);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(null, e);
@@ -434,24 +449,27 @@ public class ManageProduct extends javax.swing.JFrame {
     }//GEN-LAST:event_btnUpdateActionPerformed
 
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
-        setVisible(false);
+        dispose();
         new ManageProduct().setVisible(true);
     }//GEN-LAST:event_btnResetActionPerformed
 
     private void tableProductMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableProductMouseClicked
         int index = tableProduct.getSelectedRow();
+        if (index < 0) {
+            return;
+        }
         TableModel model = tableProduct.getModel();
 
-        productPk = Integer.parseInt(model.getValueAt(index, 0).toString());
-        txtName.setText(model.getValueAt(index, 1).toString());
+        productPk = Integer.parseInt(FormUtils.cell(model, index, 0));
+        txtName.setText(FormUtils.cell(model, index, 1));
         txtQuantity.setText(""); // not editable during update
         txtQuantity.setEditable(false);
         lblQuantity.setText("Quantity (not editable)");
 
-        txtPrice.setText(model.getValueAt(index, 3).toString());
-        txtDescription.setText(model.getValueAt(index, 4).toString());
+        txtPrice.setText(FormUtils.cell(model, index, 3));
+        txtDescription.setText(FormUtils.cell(model, index, 4));
 
-        String category = model.getValueAt(index, 5).toString() + " - " + model.getValueAt(index, 6).toString();
+        String category = FormUtils.cell(model, index, 5) + " - " + FormUtils.cell(model, index, 6);
         ComboBoxCategory.setSelectedItem(category);
 
         btnSave.setEnabled(false);

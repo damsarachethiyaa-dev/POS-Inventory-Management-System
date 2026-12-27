@@ -1,11 +1,13 @@
 package JIAT.Login;
 
+import JIAT.Common.FormUtils;
 import JIAT.Connetion.ConnetionProvider;
 import JIAT.Logger.Logs;
 import com.formdev.flatlaf.FlatLightLaf;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Vector;
 import java.util.logging.Level;
 import javax.swing.JOptionPane;
@@ -17,67 +19,43 @@ import javax.swing.table.DefaultTableModel;
  */
 public class Home extends javax.swing.JFrame {
 
-    private static int userCount;
-    private static int productCount;
-    private static int oderCount;
-
     public Home() {
         initComponents();
         // setExtendedState(JFrame.MAXIMIZED_BOTH); //
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "Home");
+        FormUtils.setColumnWidths(tableDashboard, 40, 190, 70, 70, 260, 170);
+        FormUtils.makeReadOnly(tableDashboard);
         loadProducttable();
         load();
     }
 
     public void load() {
-
-        userCount = 0;
-        productCount = 0;
-        oderCount = 0;
-
-        Connection con = null;
-        PreparedStatement pst = null;
-        ResultSet rs = null;
-
-        try {
-            con = ConnetionProvider.getInstance().getConnection();
-            String sql = "SELECT * FROM product ";
-            pst = con.prepareStatement(sql);
-            rs = pst.executeQuery();
-
-            while (rs.next()) {
-                productCount++;
-            }
-            jLabePCount.setText(String.valueOf(productCount));
-
-            con = ConnetionProvider.getInstance().getConnection();
-            String sql1 = "SELECT * FROM customer";
-            pst = con.prepareStatement(sql1);
-            rs = pst.executeQuery();
-
-            while (rs.next()) {
-                userCount++;
-            }
-            jLabelUCount.setText(String.valueOf(userCount));
-
-            con = ConnetionProvider.getInstance().getConnection();
-            String sql2 = "SELECT * FROM orderdetails";
-            pst = con.prepareStatement(sql2);
-            rs = pst.executeQuery();
-            while (rs.next()) {
-                oderCount++;
-            }
-            jLabeloCunt.setText(String.valueOf(oderCount));
-
+        try (Connection con = ConnetionProvider.getInstance().getConnection()) {
+            jLabePCount.setText(countRows(con, "product"));
+            jLabelUCount.setText(countRows(con, "user"));
+            jLabeloCunt.setText(countRows(con, "orderdetails"));
         } catch (Exception e) {
             e.printStackTrace();
-            Logs.logger.log(Level.WARNING, "Card Loading Erro", e);
+            for (javax.swing.JLabel label : new javax.swing.JLabel[]{jLabePCount, jLabelUCount, jLabeloCunt}) {
+                label.setText("-");
+            }
+            Logs.logger.log(Level.WARNING, "Card Loading Error", e);
+        }
+    }
+
+    private String countRows(Connection con, String table) throws SQLException {
+        try (PreparedStatement pst = con.prepareStatement("SELECT COUNT(*) FROM " + table);
+             ResultSet rs = pst.executeQuery()) {
+            rs.next();
+            return rs.getString(1);
         }
     }
 
     public Home(String role) {
         initComponents();
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "Home");
+        FormUtils.setColumnWidths(tableDashboard, 40, 190, 70, 70, 260, 170);
+        FormUtils.makeReadOnly(tableDashboard);
         loadProducttable();
         load();
         if (!role.equals("Admin")) {
@@ -86,20 +64,16 @@ public class Home extends javax.swing.JFrame {
     }
 
     public void loadProducttable() {
-        Connection con = null;
-        PreparedStatement pst = null;
-        ResultSet rs = null;
+        String sql = "SELECT * FROM product INNER JOIN category ON product.CategoryFK = category.CategoryID WHERE Quantity < 50";
 
-        try {
-            con = ConnetionProvider.getInstance().getConnection();
-            String sql = "SELECT * FROM product INNER JOIN category ON product.CategoryFK = category.CategoryID WHERE `Quantity` < '50'";
-            pst = con.prepareStatement(sql);
-            rs = pst.executeQuery();
+        try (Connection con = ConnetionProvider.getInstance().getConnection();
+             PreparedStatement pst = con.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
 
             DefaultTableModel dtm = (DefaultTableModel) tableDashboard.getModel();
             dtm.setRowCount(0);
             while (rs.next()) {
-                Vector<String> row = new Vector();
+                Vector<String> row = new Vector<>();
                 String ProductId = rs.getString("ProductId");
                 String ProductName = rs.getString("ProductName");
                 String Quantity = rs.getString("Quantity");
@@ -117,6 +91,7 @@ public class Home extends javax.swing.JFrame {
             }
         } catch (Exception e) {
             e.printStackTrace();
+            Logs.logger.log(Level.WARNING, "Low stock table loading error", e);
         }
     }
 
@@ -171,6 +146,7 @@ public class Home extends javax.swing.JFrame {
         });
 
         button7.setBackground(new java.awt.Color(153, 0, 0));
+        button7.setForeground(new java.awt.Color(255, 255, 255));
         button7.setText("Logout");
         button7.setFont(new java.awt.Font("Segoe UI Emoji", 0, 18)); // NOI18N
         button7.addActionListener(new java.awt.event.ActionListener() {
@@ -222,7 +198,7 @@ public class Home extends javax.swing.JFrame {
 
         button12.setBackground(new java.awt.Color(0, 0, 0));
         button12.setForeground(new java.awt.Color(255, 255, 255));
-        button12.setText("View Oder");
+        button12.setText("View Order");
         button12.setFont(new java.awt.Font("Segoe UI Emoji", 0, 18)); // NOI18N
         button12.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -493,7 +469,7 @@ public class Home extends javax.swing.JFrame {
 
         int a = JOptionPane.showConfirmDialog(null, "Do you want to log out ?", "Select", JOptionPane.YES_NO_OPTION);
         if (a == 0) {
-            setVisible(false);
+            dispose();
             new Login().setVisible(true);
         }
 

@@ -1,5 +1,6 @@
 package JIAT.Login;
 
+import JIAT.Common.FormUtils;
 import JIAT.Common.PdfOpener;
 import JIAT.Connetion.ConnetionProvider;
 import java.sql.Connection;
@@ -21,7 +22,9 @@ public class ViewOrders extends javax.swing.JFrame {
      */
     public ViewOrders() {
         initComponents();
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "View Orders");
+        FormUtils.setColumnWidths(tableCustomer, 50, 210, 140, 290);
+        FormUtils.makeReadOnly(tableCustomer, tableOrders);
     }
 
     /**
@@ -81,7 +84,7 @@ public class ViewOrders extends javax.swing.JFrame {
 
             },
             new String [] {
-                "ID", "Name", "Moblie Number", "Email"
+                "ID", "Name", "Mobile Number", "Email"
             }
         ));
         tableCustomer.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -166,7 +169,7 @@ public class ViewOrders extends javax.swing.JFrame {
         int index = tableOrders.getSelectedRow();
         if (index >= 0) {
             TableModel model = tableOrders.getModel();
-            String orderId = model.getValueAt(index, 0).toString(); // e.g., "1", "15", etc.
+            String orderId = FormUtils.cell(model, index, 0); // e.g., "1", "15", etc.
 
             // Pass raw orderId (no prefix)
             PdfOpener.openPdfByOrderId(orderId);
@@ -179,29 +182,28 @@ public class ViewOrders extends javax.swing.JFrame {
     private void tableCustomerMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableCustomerMouseClicked
 
         int index = tableCustomer.getSelectedRow();
+        if (index < 0) {
+            return;
+        }
         TableModel model = tableCustomer.getModel();
 
-        String OrderID = model.getValueAt(index, 0).toString();
+        String OrderID = FormUtils.cell(model, index, 0);
 
         DefaultTableModel orderModel = (DefaultTableModel) tableOrders.getModel();
         orderModel.setRowCount(0);
 
-        Connection con = null;
-        PreparedStatement pst = null;
-        ResultSet rs = null;
-
-        try {
-            con = ConnetionProvider.getInstance().getConnection();
-            String sql = "SELECT * FROM orderdetails WHERE CustomerID = ?";
-            pst = con.prepareStatement(sql);
+        String sql = "SELECT * FROM orderdetails WHERE CustomerID = ?";
+        try (Connection con = ConnetionProvider.getInstance().getConnection();
+             PreparedStatement pst = con.prepareStatement(sql)) {
             pst.setString(1, OrderID);
-            rs = pst.executeQuery();
 
-            while (rs.next()) {
-                orderModel.addRow(new Object[]{
-                    rs.getString("OrderID"),
-                    rs.getString("OrderDate"),
-                    rs.getString("TatalPaid"),});
+            try (ResultSet rs = pst.executeQuery()) {
+                while (rs.next()) {
+                    orderModel.addRow(new Object[]{
+                        rs.getString("OrderID"),
+                        rs.getString("OrderDate"),
+                        rs.getString("TatalPaid"),});
+                }
             }
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, e);
@@ -222,6 +224,7 @@ public class ViewOrders extends javax.swing.JFrame {
             pst = con.prepareStatement(sql);
             rs = pst.executeQuery();
 
+            model.setRowCount(0);
             while (rs.next()) {
                 model.addRow(new Object[]{
                     rs.getString("CustomerID"),
@@ -251,7 +254,7 @@ public class ViewOrders extends javax.swing.JFrame {
     }//GEN-LAST:event_formComponentShown
 
     private void button1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_button1ActionPerformed
-        setVisible(false);
+        dispose();
                         new Home().setVisible(true);
 
     }//GEN-LAST:event_button1ActionPerformed

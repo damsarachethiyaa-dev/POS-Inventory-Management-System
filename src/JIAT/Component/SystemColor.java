@@ -1,4 +1,4 @@
-package javaswingdev.system;
+package JIAT.Component;
 
 import java.awt.Color;
 

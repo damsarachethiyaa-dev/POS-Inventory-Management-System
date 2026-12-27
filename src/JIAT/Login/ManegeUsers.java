@@ -1,10 +1,12 @@
 package JIAT.Login;
 
+import JIAT.Common.PasswordUtil;
+import JIAT.Common.FormUtils;
+import JIAT.Logger.Logs;
 import JIAT.Common.CustomerReportPdf;
 import JIAT.Common.UserReportPdf;
 import JIAT.Connetion.ConnetionProvider;
 import JIAT.Connetion.InventoryUtils;
-import java.awt.Color;
 import java.io.File;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
@@ -14,8 +16,10 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.HashMap;
 import java.util.Vector;
+import java.util.logging.Level;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.table.TableModel;
@@ -39,13 +43,15 @@ public class ManegeUsers extends javax.swing.JFrame {
      */
     public ManegeUsers() {
         initComponents();
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "Manage Users");
+        FormUtils.setColumnWidths(tableUser, 40, 160, 110, 190, 250, 70);
+        FormUtils.makeReadOnly(tableUser);
     }
 
     private boolean validateFilds(String formType) {
-        if (formType.equals("edit") && !txtName.getText().equals("") && !txtMobileNumber.getText().equals("") && !txtEmail.getText().equals("") && !txtAddress.getText().equals("")) {
+        if (formType.equals("edit") && !txtName.getText().isBlank() && !txtMobileNumber.getText().isBlank() && !txtEmail.getText().isBlank() && !txtAddress.getText().isBlank()) {
             return false;
-        } else if (formType.equals("new") && !txtName.getText().equals("") && !txtMobileNumber.getText().equals("") && !txtEmail.getText().equals("") && !txtAddress.getText().equals("") && !txtPassword.getText().equals("")) {
+        } else if (formType.equals("new") && !txtName.getText().isBlank() && !txtMobileNumber.getText().isBlank() && !txtEmail.getText().isBlank() && !txtAddress.getText().isBlank() && !txtPassword.getText().isBlank()) {
             return false;
         } else {
             return true;
@@ -126,7 +132,7 @@ public class ManegeUsers extends javax.swing.JFrame {
         jLabel2.setText("Name");
 
         jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
-        jLabel3.setText("Moblie Number");
+        jLabel3.setText("Mobile Number");
 
         jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel4.setText("Email");
@@ -137,7 +143,7 @@ public class ManegeUsers extends javax.swing.JFrame {
         jLabel6.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel6.setText("Status");
 
-        ComboBoxStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Active", "Inactive", " " }));
+        ComboBoxStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Active", "Inactive" }));
         ComboBoxStatus.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 ComboBoxStatusActionPerformed(evt);
@@ -157,7 +163,7 @@ public class ManegeUsers extends javax.swing.JFrame {
         });
 
         btnReset.setBackground(new java.awt.Color(0, 0, 0));
-        btnReset.setForeground(new java.awt.Color(153, 0, 0));
+        btnReset.setForeground(new java.awt.Color(255, 102, 102));
         btnReset.setText("Reset");
         btnReset.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -166,7 +172,7 @@ public class ManegeUsers extends javax.swing.JFrame {
         });
 
         btnClose.setBackground(new java.awt.Color(0, 0, 0));
-        btnClose.setForeground(new java.awt.Color(153, 0, 0));
+        btnClose.setForeground(new java.awt.Color(255, 102, 102));
         btnClose.setText("Close");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -303,6 +309,7 @@ public class ManegeUsers extends javax.swing.JFrame {
             pst = con.prepareStatement(sql);
             rs = pst.executeQuery();
 
+            model.setRowCount(0);
             while (rs.next()) {
                 model.addRow(new Object[]{
                     rs.getString("UserID"),
@@ -339,24 +346,27 @@ public class ManegeUsers extends javax.swing.JFrame {
     private void tableUserMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableUserMouseClicked
 
         int index = tableUser.getSelectedRow();
+        if (index < 0) {
+            return;
+        }
         TableModel model = tableUser.getModel();
 
-        String id = model.getValueAt(index, 0).toString();
+        String id = FormUtils.cell(model, index, 0);
         userPk = Integer.parseInt(id);
 
-        String Name = model.getValueAt(index, 1).toString();
+        String Name = FormUtils.cell(model, index, 1);
         txtName.setText(Name);
 
-        String MobileNumber = model.getValueAt(index, 2).toString();
+        String MobileNumber = FormUtils.cell(model, index, 2);
         txtMobileNumber.setText(MobileNumber);
 
-        String Email = model.getValueAt(index, 3).toString();
+        String Email = FormUtils.cell(model, index, 3);
         txtEmail.setText(Email);
 
-        String Address = model.getValueAt(index, 4).toString();
+        String Address = FormUtils.cell(model, index, 4);
         txtAddress.setText(Address);
 
-        String Status = model.getValueAt(index, 5).toString();
+        String Status = FormUtils.cell(model, index, 5);
         ComboBoxStatus.removeAllItems();
         if (Status.equals("Active")) {
             ComboBoxStatus.addItem("Active");
@@ -367,8 +377,7 @@ public class ManegeUsers extends javax.swing.JFrame {
         }
 
         txtPassword.setText("");
-        txtPassword.setEditable(false);
-        txtPassword.setBackground(Color.DARK_GRAY);
+        jLabel7.setText("New Password (blank = keep current)");
 
         btnSave.setEnabled(false);
         btnUpdate.setEnabled(true);
@@ -382,8 +391,9 @@ public class ManegeUsers extends javax.swing.JFrame {
 
         String Name = txtName.getText();
         String MobileNumber = txtMobileNumber.getText();
-        String Email = txtEmail.getText();
+        String Email = txtEmail.getText().trim();
         String Address = txtAddress.getText();
+        String NewPassword = txtPassword.getText();
         String Status = (String) ComboBoxStatus.getSelectedItem();
 
         if (validateFilds("edit")) {
@@ -393,20 +403,33 @@ public class ManegeUsers extends javax.swing.JFrame {
             PreparedStatement ps = null;
             try {
                 con = ConnetionProvider.getInstance().getConnection();
-                ps = con.prepareStatement("UPDATE user SET UserName=?, MobileNumber=?, Email=?, Address=?, Status=? WHERE UserID=?");
+
+                if (!"Active".equals(Status) && isLastActiveAdmin(con)) {
+                    JOptionPane.showMessageDialog(null, "This is the only active admin. Nobody could log in if it was made inactive.");
+                    return;
+                }
+
+                boolean changePassword = !NewPassword.isBlank();
+                ps = con.prepareStatement("UPDATE user SET UserName=?, MobileNumber=?, Email=?, Address=?, Status=?"
+                        + (changePassword ? ", Password=?" : "") + " WHERE UserID=?");
                 ps.setString(1, Name);
                 ps.setString(2, MobileNumber);
                 ps.setString(3, Email);
                 ps.setString(4, Address);
                 ps.setString(5, Status);
-                ps.setInt(6, userPk);
+                if (changePassword) {
+                    ps.setString(6, PasswordUtil.hash(NewPassword));
+                }
+                ps.setInt(changePassword ? 7 : 6, userPk);
 
                 ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "User Updated Successfully");
 
-                setVisible(false);
+                dispose();
                 new ManegeUsers().setVisible(true);
 
+            } catch (SQLIntegrityConstraintViolationException e) {
+                JOptionPane.showMessageDialog(null, "A user with this email already exists.");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(null, e);
             } finally {
@@ -426,13 +449,13 @@ public class ManegeUsers extends javax.swing.JFrame {
 
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
 
-        setVisible(false);
+        dispose();
         new ManegeUsers().setVisible(true);
     }//GEN-LAST:event_btnResetActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
 
-        setVisible(false);
+        dispose();
                 new Home().setVisible(true);
 
     }//GEN-LAST:event_btnCloseActionPerformed
@@ -441,47 +464,55 @@ public class ManegeUsers extends javax.swing.JFrame {
 
         String Name = txtName.getText();
         String MobileNumber = txtMobileNumber.getText();
-        String Email = txtEmail.getText();
+        String Email = txtEmail.getText().trim();
         String Password = txtPassword.getText();
         String Address = txtAddress.getText();
         String Status = (String) ComboBoxStatus.getSelectedItem();
 
         if (validateFilds("new")) {
-            JOptionPane.showMessageDialog(null, "All filed are required");
+            JOptionPane.showMessageDialog(null, "All fields are required");
         } else {
-            Connection con = null;
-            PreparedStatement pst = null;
-            ResultSet rs = null;
-            try {
-                con = ConnetionProvider.getInstance().getConnection();
-                PreparedStatement ps = con.prepareStatement("insert into user (UserRole, UserName, MobileNumber, Email, Password, Address, Status) values('Admin',?,?,?,?,?,?)");
+            try (Connection con = ConnetionProvider.getInstance().getConnection();
+                 PreparedStatement ps = con.prepareStatement("insert into user (UserRole, UserName, MobileNumber, Email, Password, Address, Status) values('Admin',?,?,?,?,?,?)")) {
                 ps.setString(1, Name);
                 ps.setString(2, MobileNumber);
                 ps.setString(3, Email);
-                ps.setString(4, Password);
+                ps.setString(4, PasswordUtil.hash(Password));
                 ps.setString(5, Address);
                 ps.setString(6, Status);
 
                 ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "User Added Successfully");
-                setVisible(false);
+                dispose();
                 new ManegeUsers().setVisible(true);
 
+            } catch (SQLIntegrityConstraintViolationException e) {
+                JOptionPane.showMessageDialog(null, "A user with this email already exists.");
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(null, e);
             }
         }
     }//GEN-LAST:event_btnSaveActionPerformed
 
+    private boolean isLastActiveAdmin(Connection con) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM user WHERE UserRole='Admin' AND Status='Active' AND UserID<>?";
+        try (PreparedStatement pst = con.prepareStatement(sql)) {
+            pst.setInt(1, userPk);
+            try (ResultSet rs = pst.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) == 0;
+            }
+        }
+    }
+
     private void loadUserReport() {
-        try {
-            Connection con = ConnetionProvider.getInstance().getConnection();
-            PreparedStatement pst = con.prepareStatement("SELECT UserID, UserName, UserRole, Email, Password, MobileNumber, Status, Address FROM user");
-            ResultSet rs = pst.executeQuery();
+        try (Connection con = ConnetionProvider.getInstance().getConnection();
+            PreparedStatement pst = con.prepareStatement("SELECT UserID, UserName, UserRole, Email, MobileNumber, Status, Address FROM user");
+            ResultSet rs = pst.executeQuery()) {
 
             JTable reportTable = new JTable();
 
-            Vector<String> headers = new Vector();
+            Vector<String> headers = new Vector<>();
 
             headers.add("User ID");
             headers.add("User Name");
@@ -491,16 +522,16 @@ public class ManegeUsers extends javax.swing.JFrame {
             headers.add("MobileNumber");
             headers.add("Status");
             headers.add("Address");
-            Vector<Vector> tableRows = new Vector();
+            Vector<Vector<String>> tableRows = new Vector<>();
 
             // Add rows to the table
             while (rs.next()) {
-                Vector<String> row = new Vector();
+                Vector<String> row = new Vector<>();
                 row.add(rs.getString("UserID"));
                 row.add(rs.getString("UserName"));
                 row.add(rs.getString("UserRole"));
                 row.add(rs.getString("Email"));
-                row.add(rs.getString("Password"));
+                row.add(""); // passwords are never put in reports; the template expects this column
                 row.add(rs.getString("MobileNumber"));
                 row.add(rs.getString("Status"));
                 row.add(rs.getString("Address"));
@@ -508,16 +539,13 @@ public class ManegeUsers extends javax.swing.JFrame {
             }
             DefaultTableModel dtm = new DefaultTableModel(tableRows, headers);
             reportTable.setModel(dtm);
-            rs.close();
-            pst.close();
-            con.close();
             
             InputStream filePath = getClass().getClassLoader().getResourceAsStream("JIAT/Report/userReport.jasper");
             if (filePath == null) {
                 JOptionPane.showMessageDialog(null, "User report template not found.", "Report Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            HashMap<String,Object> parameters = new HashMap();
+            HashMap<String,Object> parameters = new HashMap<>();
             JRTableModelDataSource jRTableModelDataSource = new JRTableModelDataSource(dtm);
             JasperPrint jasperPrint = JasperFillManager.fillReport(filePath, parameters, jRTableModelDataSource);
 
@@ -529,9 +557,9 @@ public class ManegeUsers extends javax.swing.JFrame {
 
             JasperViewer.viewReport(jasperPrint, false);
             JOptionPane.showMessageDialog(null, "Report saved to:\n" + outPath);
-        } catch (SQLException | JRException e) {
+        } catch (Exception e) {
+            Logs.logger.log(Level.SEVERE, "Error from load user report (method:loadUserReport)", e);
             JOptionPane.showMessageDialog(null, "Error generating user report: " + e.getMessage());
-            e.printStackTrace();
         }
 
     }

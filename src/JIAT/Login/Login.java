@@ -1,5 +1,7 @@
 
 package JIAT.Login;
+import JIAT.Common.FormUtils;
+import JIAT.Common.PasswordUtil;
 import JIAT.Connetion.ConnetionProvider;
 import com.formdev.flatlaf.FlatLightLaf;
 import javax.swing.JOptionPane;
@@ -17,7 +19,7 @@ public class Login extends javax.swing.JFrame {
      */
     public Login() {
         initComponents();
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "Login");
 
     }
 
@@ -51,7 +53,7 @@ public class Login extends javax.swing.JFrame {
 
         jLabel4.setFont(new java.awt.Font("Segoe UI Light", 1, 14)); // NOI18N
         jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel4.setText("Inventry Manegment System");
+        jLabel4.setText("Inventory Management System");
 
         txtPassword.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -152,11 +154,11 @@ public class Login extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void txtPasswordActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPasswordActionPerformed
-        // TODO add your handling code here:
+        button2ActionPerformed(evt);
     }//GEN-LAST:event_txtPasswordActionPerformed
 
     private void txtEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtEmailActionPerformed
-        // TODO add your handling code here:
+        button2ActionPerformed(evt);
     }//GEN-LAST:event_txtEmailActionPerformed
 
     private void button1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_button1ActionPerformed
@@ -169,8 +171,8 @@ public class Login extends javax.swing.JFrame {
 
     private void button2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_button2ActionPerformed
 
-        String email = txtEmail.getText();
-        String password = txtPassword.getText();
+        String email = txtEmail.getText().trim();
+        String password = new String(txtPassword.getPassword());
 
         Connection con = null;
         PreparedStatement pst = null;
@@ -179,16 +181,24 @@ public class Login extends javax.swing.JFrame {
         try {
             con = ConnetionProvider.getInstance().getConnection();
 
-            String sql = "SELECT * FROM user WHERE Email=? AND Password=? AND UserRole='Admin' AND Status='Active'";
+            String sql = "SELECT * FROM user WHERE Email=? AND UserRole='Admin' AND Status='Active'";
             pst = con.prepareStatement(sql);
             pst.setString(1, email);
-            pst.setString(2, password);
 
             rs = pst.executeQuery();
 
-            if (rs.next()) {
-                setVisible(false);
-                new Home(rs.getString("userRole")).setVisible(true);
+            if (rs.next() && PasswordUtil.verify(password, rs.getString("Password"))) {
+                String role = rs.getString("UserRole");
+                if (PasswordUtil.isPlainText(rs.getString("Password"))) {
+                    // Replace an old plain-text password with a hash
+                    try (PreparedStatement update = con.prepareStatement("UPDATE user SET Password=? WHERE UserID=?")) {
+                        update.setString(1, PasswordUtil.hash(password));
+                        update.setInt(2, rs.getInt("UserID"));
+                        update.executeUpdate();
+                    }
+                }
+                dispose();
+                new Home(role).setVisible(true);
             } else {
                 JOptionPane.showMessageDialog(null, "Incorrect Email or Password");
             }

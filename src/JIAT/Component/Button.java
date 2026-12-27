@@ -161,17 +161,22 @@ public class Button extends JButton {
             FontMetrics fm = g2.getFontMetrics();
 
             int textWidth = fm.stringWidth(text);
-            int textHeight = fm.getAscent();
 
             int x = (width - textWidth) / 2;
-            int y = (height + textHeight) / 2 - fm.getDescent();
+            int y = (height - fm.getHeight()) / 2 + fm.getAscent();
 
             g2.drawString(text, x, y);
         }
 
         g2.dispose();
 
-        grphcs.drawImage(img, 0, 0, null);
+        // Fade the button when it cannot be used
+        Graphics2D out = (Graphics2D) grphcs.create();
+        if (!isEnabled()) {
+            out.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.35f));
+        }
+        out.drawImage(img, 0, 0, null);
+        out.dispose();
 
         // Do NOT call super.paintComponent to avoid overwriting custom painting
     }

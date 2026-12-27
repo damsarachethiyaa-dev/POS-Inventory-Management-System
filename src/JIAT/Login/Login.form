@@ -115,7 +115,7 @@
               <Font name="Segoe UI Light" size="14" style="1"/>
             </Property>
             <Property name="horizontalAlignment" type="int" value="0"/>
-            <Property name="text" type="java.lang.String" value="Inventry Manegment System"/>
+            <Property name="text" type="java.lang.String" value="Inventory Management System"/>
           </Properties>
         </Component>
         <Component class="JIAT.Component.MyPasswordField" name="txtPassword">

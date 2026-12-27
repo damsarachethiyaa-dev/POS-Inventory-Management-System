@@ -17,10 +17,13 @@ public class PdfOpener {
                 return;
             }
 
-            // Use Windows shell start command to open PDF
-            String cmd = "cmd /c start \"\" \"" + file.getAbsolutePath() + "\"";
+            if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                JOptionPane.showMessageDialog(null, "PDF saved to: " + file.getAbsolutePath());
+                return;
+            }
 
-            Process p = Runtime.getRuntime().exec(cmd);
+            // Open with the default PDF application
+            Desktop.getDesktop().open(file);
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Error opening PDF: " + e.getMessage());

@@ -1,6 +1,7 @@
 
 package JIAT.Login;
 
+import JIAT.Common.FormUtils;
 import JIAT.Connetion.ConnetionProvider;
 import com.formdev.flatlaf.FlatClientProperties;
 import java.awt.Color;
@@ -24,7 +25,9 @@ public class ManageCategory extends javax.swing.JFrame {
      */
     public ManageCategory() {
         initComponents();
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "Manage Category");
+        FormUtils.setColumnWidths(tableCategory, 60, 700);
+        FormUtils.makeReadOnly(tableCategory);
         tableCategory.putClientProperty(FlatClientProperties.STYLE, ""
                 + "showHorizontalLines:true;"
                 + "showVerticalLines:true;"
@@ -34,7 +37,7 @@ public class ManageCategory extends javax.swing.JFrame {
     }
 
     private boolean validateFields() {
-        if (!txtName.getText().equals("")) {
+        if (!txtName.getText().isBlank()) {
             return false;
         } else {
             return true;
@@ -104,7 +107,7 @@ public class ManageCategory extends javax.swing.JFrame {
         });
 
         btnReset.setBackground(new java.awt.Color(0, 0, 0));
-        btnReset.setForeground(new java.awt.Color(153, 0, 0));
+        btnReset.setForeground(new java.awt.Color(255, 102, 102));
         btnReset.setText("Reset");
         btnReset.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -113,7 +116,7 @@ public class ManageCategory extends javax.swing.JFrame {
         });
 
         btnClose.setBackground(new java.awt.Color(0, 0, 0));
-        btnClose.setForeground(new java.awt.Color(153, 0, 0));
+        btnClose.setForeground(new java.awt.Color(255, 102, 102));
         btnClose.setText("Close");
         btnClose.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -207,6 +210,7 @@ public class ManageCategory extends javax.swing.JFrame {
             pst = con.prepareStatement(sql);
             rs = pst.executeQuery();
 
+            model.setRowCount(0);
             while (rs.next()) {
                 model.addRow(new Object[]{
                     rs.getString("CategoryID"),
@@ -237,12 +241,15 @@ public class ManageCategory extends javax.swing.JFrame {
 
     private void tableCategoryMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableCategoryMouseClicked
         int index = tableCategory.getSelectedRow();
+        if (index < 0) {
+            return;
+        }
         TableModel model = tableCategory.getModel();
 
-        String id = model.getValueAt(index, 0).toString();
+        String id = FormUtils.cell(model, index, 0);
         CategoryPk = Integer.parseInt(id);
 
-        String CategoryName = model.getValueAt(index, 1).toString();
+        String CategoryName = FormUtils.cell(model, index, 1);
         txtName.setText(CategoryName);
 
         btnSave.setEnabled(false);
@@ -266,7 +273,7 @@ public class ManageCategory extends javax.swing.JFrame {
                 ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "Category Updated Successfully");
 
-                setVisible(false);
+                dispose();
                 new ManageCategory().setVisible(true);
 
             } catch (Exception e) {
@@ -288,13 +295,13 @@ public class ManageCategory extends javax.swing.JFrame {
 
     private void btnResetActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnResetActionPerformed
 
-        setVisible(false);
+        dispose();
         new ManageCategory().setVisible(true);
     }//GEN-LAST:event_btnResetActionPerformed
 
     private void btnCloseActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCloseActionPerformed
 
-        setVisible(false);
+        dispose();
                         new Home().setVisible(true);
 
     }//GEN-LAST:event_btnCloseActionPerformed
@@ -303,19 +310,15 @@ public class ManageCategory extends javax.swing.JFrame {
 
         String CategoryName = txtName.getText();
         if (validateFields()) {
-            JOptionPane.showMessageDialog(null, "All filed are required");
+            JOptionPane.showMessageDialog(null, "All fields are required");
         } else {
-            Connection con = null;
-            PreparedStatement pst = null;
-            ResultSet rs = null;
-            try {
-                con = ConnetionProvider.getInstance().getConnection();
-                PreparedStatement ps = con.prepareStatement("insert into category (CategoryName) values(?)");
+            try (Connection con = ConnetionProvider.getInstance().getConnection();
+                 PreparedStatement ps = con.prepareStatement("insert into category (CategoryName) values(?)")) {
                 ps.setString(1, CategoryName);
 
                 ps.executeUpdate();
                 JOptionPane.showMessageDialog(null, "Category Added Successfully");
-                setVisible(false);
+                dispose();
                 new ManageCategory().setVisible(true);
 
             } catch (Exception e) {

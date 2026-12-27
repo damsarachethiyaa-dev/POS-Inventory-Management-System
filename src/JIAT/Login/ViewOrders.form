@@ -170,7 +170,7 @@
                   <Table columnCount="4" rowCount="0">
                     <Column editable="true" title="ID" type="java.lang.Object"/>
                     <Column editable="true" title="Name" type="java.lang.Object"/>
-                    <Column editable="true" title="Moblie Number" type="java.lang.Object"/>
+                    <Column editable="true" title="Mobile Number" type="java.lang.Object"/>
                     <Column editable="true" title="Email" type="java.lang.Object"/>
                   </Table>
                 </Property>

@@ -1,5 +1,6 @@
 package JIAT.Login;
 
+import JIAT.Common.FormUtils;
 import JIAT.Common.PdfGenerator;
 import JIAT.Common.PdfOpener;
 import JIAT.Connetion.ConnetionProvider;
@@ -39,7 +40,11 @@ public class ManageOder extends javax.swing.JFrame {
      */
     public ManageOder() {
         initComponents();
-        setLocationRelativeTo(null);
+        FormUtils.setupWindow(this, "Manage Order");
+        FormUtils.setColumnWidths(tableCustomer, 35, 170, 120, 246);
+        FormUtils.setColumnWidths(tableProduct, 35, 165, 50, 60, 120, 30, 105);
+        FormUtils.setColumnWidths(tableCart, 35, 170, 65, 60, 150, 90);
+        FormUtils.makeReadOnly(tableCustomer, tableProduct, tableCart);
     }
 
     private void clearProductFileds() {
@@ -156,7 +161,7 @@ public class ManageOder extends javax.swing.JFrame {
 
             },
             new String [] {
-                "ID", "Name", "Price", "Quantity", "Description", "Category ID", "Ctegory Name"
+                "ID", "Name", "Price", "Quantity", "Description", "Category ID", "Category Name"
             }
         ));
         tableProduct.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -240,11 +245,11 @@ public class ManageOder extends javax.swing.JFrame {
         jLabel14.setText("Total Amount Rs:");
 
         lblFinalTotal.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
-        lblFinalTotal.setText("00000");
+        lblFinalTotal.setText("0");
 
         btnSaveOrderDetails.setBackground(new java.awt.Color(0, 0, 0));
         btnSaveOrderDetails.setForeground(new java.awt.Color(255, 255, 255));
-        btnSaveOrderDetails.setText("Save Oder Details");
+        btnSaveOrderDetails.setText("Save Order Details");
         btnSaveOrderDetails.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnSaveOrderDetailsActionPerformed(evt);
@@ -253,7 +258,7 @@ public class ManageOder extends javax.swing.JFrame {
 
         button3.setBackground(new java.awt.Color(0, 0, 0));
         button3.setForeground(new java.awt.Color(255, 255, 255));
-        button3.setText("Rest");
+        button3.setText("Reset");
         button3.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 button3ActionPerformed(evt);
@@ -271,7 +276,7 @@ public class ManageOder extends javax.swing.JFrame {
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
         jLabel1.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel1.setText("Mange Order");
+        jLabel1.setText("Manage Order");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -448,6 +453,9 @@ public class ManageOder extends javax.swing.JFrame {
         try {
             con = ConnetionProvider.getInstance().getConnection();
 
+            model.setRowCount(0);
+            productModel.setRowCount(0);
+
             // Load customers
             String sqlCustomer = "SELECT * FROM customer";
             pst = con.prepareStatement(sqlCustomer);
@@ -504,18 +512,21 @@ public class ManageOder extends javax.swing.JFrame {
 
     private void tableCustomerMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableCustomerMouseClicked
         int index = tableCustomer.getSelectedRow();
+        if (index < 0) {
+            return;
+        }
         TableModel model = tableCustomer.getModel();
 
-        String id = model.getValueAt(index, 0).toString();
+        String id = FormUtils.cell(model, index, 0);
         customerPk = Integer.parseInt(id);
 
-        String CustomerName = model.getValueAt(index, 1).toString();
+        String CustomerName = FormUtils.cell(model, index, 1);
         txtCustomerName.setText(CustomerName);
 
-        String MobileNumber = model.getValueAt(index, 2).toString();
+        String MobileNumber = FormUtils.cell(model, index, 2);
         txtCustomerMobileNumber.setText(MobileNumber);
 
-        String Email = model.getValueAt(index, 3).toString();
+        String Email = FormUtils.cell(model, index, 3);
         txtCustomerEmail.setText(Email);
 
 
@@ -529,7 +540,7 @@ public class ManageOder extends javax.swing.JFrame {
             int a = JOptionPane.showConfirmDialog(null, "Do you want to remove this product?", "Select", JOptionPane.YES_NO_OPTION);
             if (a == 0) {
                 TableModel model = tableCart.getModel();
-                String total = model.getValueAt(index, 5).toString();  // 5 = total price column
+                String total = FormUtils.cell(model, index, 5);  // 5 = total price column
 
                 finalTptalPrice = finalTptalPrice - Integer.parseInt(total);
                 lblFinalTotal.setText(String.valueOf(finalTptalPrice));
@@ -546,45 +557,58 @@ public class ManageOder extends javax.swing.JFrame {
     private void tableProductMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tableProductMouseClicked
 
         int index = tableProduct.getSelectedRow();
+        if (index < 0) {
+            return;
+        }
         TableModel model = tableProduct.getModel();
 
-        String id = model.getValueAt(index, 0).toString();
+        String id = FormUtils.cell(model, index, 0);
         productPk = Integer.parseInt(id);
 
-        String ProductName = model.getValueAt(index, 1).toString();
+        String ProductName = FormUtils.cell(model, index, 1);
         txtProductName.setText(ProductName);
 
-        String ProductPrice = model.getValueAt(index, 2).toString();
+        String ProductPrice = FormUtils.cell(model, index, 2);
         txtProductPrice.setText(ProductPrice);
 
-        String ProductDescription = model.getValueAt(index, 4).toString();
+        String ProductDescription = FormUtils.cell(model, index, 4);
         txtProductDescription.setText(ProductDescription);
 
     }//GEN-LAST:event_tableProductMouseClicked
 
     private void button4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_button4ActionPerformed
-        setVisible(false);
+        dispose();
                         new Home().setVisible(true);
 
     }//GEN-LAST:event_button4ActionPerformed
 
     private void button3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_button3ActionPerformed
 
-        setVisible(false);
+        dispose();
         new ManageOder().setVisible(true);
     }//GEN-LAST:event_button3ActionPerformed
 
     private void button1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_button1ActionPerformed
-        String noOfUnite = txtOrderQuantity.getText();
+        String noOfUnite = txtOrderQuantity.getText().trim();
 
-        if (!noOfUnite.equals("")) {
+        if (productPk != 0 && !noOfUnite.equals("")) {
             String ProductName = txtProductName.getText();
             String ProductDescription = txtProductDescription.getText();
             String ProductPrice = txtProductPrice.getText();
 
-            int quantityOrdered = Integer.parseInt(noOfUnite);
+            int quantityOrdered = FormUtils.parseWholeNumber(noOfUnite);
+            if (quantityOrdered < 1) {
+                JOptionPane.showMessageDialog(null, "Quantity must be a whole number greater than 0.");
+                return;
+            }
+
             int unitPrice = Integer.parseInt(ProductPrice);
-            int totalPrice = quantityOrdered * unitPrice;
+            long lineTotal = (long) quantityOrdered * unitPrice;
+            if (finalTptalPrice + lineTotal > Integer.MAX_VALUE) {
+                JOptionPane.showMessageDialog(null, "The order total is too large.");
+                return;
+            }
+            int totalPrice = (int) lineTotal;
 
             int checkStock = 0;
             int checkProductAlreadyExistInCart = 0;
@@ -606,6 +630,8 @@ public class ManageOder extends javax.swing.JFrame {
                     } else {
                         JOptionPane.showMessageDialog(null, "Product is out of stock. Only " + availableQty + " left.");
                     }
+                } else {
+                    JOptionPane.showMessageDialog(null, "This product no longer exists.");
                 }
 
             } catch (Exception e) {
@@ -641,7 +667,7 @@ public class ManageOder extends javax.swing.JFrame {
                 // If not, add to cart
                 if (checkProductAlreadyExistInCart == 0) {
                     model.addRow(new Object[]{
-                        productPk, ProductName, noOfUnite, ProductPrice, ProductDescription, totalPrice
+                        productPk, ProductName, quantityOrdered, ProductPrice, ProductDescription, totalPrice
                     });
 
                     finalTptalPrice = finalTptalPrice + totalPrice;
@@ -662,70 +688,68 @@ public class ManageOder extends javax.swing.JFrame {
     }//GEN-LAST:event_txtOrderQuantityActionPerformed
 
     private void btnSaveOrderDetailsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSaveOrderDetailsActionPerformed
-        if (finalTptalPrice == 0 || txtCustomerName.getText().equals("")) {
+        if (tableCart.getRowCount() == 0 || customerPk == 0) {
             JOptionPane.showMessageDialog(null, "Please add products to cart and select a customer.");
-            return;
-        }
-
-        if (tableCart.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(null, "Please add products to cart.");
             return;
         }
 
         String orderId = getUniqeId("Bill-");
         DefaultTableModel dtm = (DefaultTableModel) tableCart.getModel();
-        Connection con = null;
 
-        try {
-            con = ConnetionProvider.getInstance().getConnection();
+        // Stock changes and the order are saved together, or not at all.
+        try (Connection con = ConnetionProvider.getInstance().getConnection()) {
+            con.setAutoCommit(false);
+            try {
+                // Update product quantities, refusing to go below zero
+                try (PreparedStatement pst = con.prepareStatement(
+                        "UPDATE product SET Quantity = Quantity - ? WHERE ProductID = ? AND Quantity >= ?")) {
+                    for (int i = 0; i < dtm.getRowCount(); i++) {
+                        int quantity = Integer.parseInt(dtm.getValueAt(i, 2).toString());
+                        int productId = Integer.parseInt(dtm.getValueAt(i, 0).toString());
+                        pst.setInt(1, quantity);
+                        pst.setInt(2, productId);
+                        pst.setInt(3, quantity);
+                        if (pst.executeUpdate() == 0) {
+                            throw new SQLException("Not enough stock left for " + dtm.getValueAt(i, 1)
+                                    + ". The order was not saved.");
+                        }
+                    }
+                }
 
-            // Update product quantities
-            PreparedStatement pst = con.prepareStatement("UPDATE product SET Quantity = Quantity - ? WHERE ProductID = ?");
-            for (int i = 0; i < tableCart.getRowCount(); i++) {
-                int quantity = Integer.parseInt(dtm.getValueAt(i, 2).toString());
-                int productId = Integer.parseInt(dtm.getValueAt(i, 0).toString());
-                pst.setInt(1, quantity);
-                pst.setInt(2, productId);
-                pst.executeUpdate();
+                // Insert order details
+                try (PreparedStatement ps = con.prepareStatement(
+                        "INSERT INTO orderdetails(OrderID, CustomerID, OrderDate, TatalPaid) VALUES (?, ?, ?, ?)")) {
+                    String date = new SimpleDateFormat("dd-MM-yyyy").format(Calendar.getInstance().getTime());
+                    ps.setString(1, orderId);
+                    ps.setInt(2, customerPk);
+                    ps.setString(3, date);
+                    ps.setInt(4, finalTptalPrice);
+                    ps.executeUpdate();
+                }
+
+                con.commit();
+            } catch (Exception e) {
+                con.rollback();
+                throw e;
             }
-            pst.close();
-
-            // Insert order details
-            PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO orderdetails(OrderID, CustomerID, OrderDate, TatalPaid) VALUES (?, ?, ?, ?)");
-            String date = new SimpleDateFormat("dd-MM-yyyy").format(Calendar.getInstance().getTime());
-            ps.setString(1, orderId);
-            ps.setInt(2, customerPk);
-            ps.setString(3, date);
-            ps.setString(4, String.valueOf(finalTptalPrice));
-            ps.executeUpdate();
-            ps.close();
-
-            // Generate PDF
-            String pdfPath = PdfGenerator.generateBill(orderId, finalTptalPrice, tableCart);
-
-            if (pdfPath != null) {
-                PdfOpener.openPdf(pdfPath);
-            } else {
-                JOptionPane.showMessageDialog(null, "Failed to generate bill PDF.");
-            }
-
-            // Move to order management screen
-            setVisible(false);
-            new ManageOder().setVisible(true);
-
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Error: " + e.getMessage());
             e.printStackTrace();
-        } finally {
-            try {
-                if (con != null) {
-                    con.close();
-                }
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
+            return;
         }
+
+        // Generate PDF
+        String pdfPath = PdfGenerator.generateBill(orderId, finalTptalPrice, tableCart);
+
+        if (pdfPath != null) {
+            PdfOpener.openPdf(pdfPath);
+        } else {
+            JOptionPane.showMessageDialog(null, "The order was saved, but the bill PDF could not be generated.");
+        }
+
+        // Move to order management screen
+        dispose();
+        new ManageOder().setVisible(true);
 
     }//GEN-LAST:event_btnSaveOrderDetailsActionPerformed
 
