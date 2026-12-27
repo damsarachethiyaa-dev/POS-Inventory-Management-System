@@ -18,8 +18,12 @@ public final class CustomerDao {
                         Sql.text(rs, "Email"), rs.getInt("bills"), rs.getLong("spent")));
     }
 
-    public static void add(String name, String mobile, String email) throws UserMessage {
-        Sql.update("INSERT INTO customer (CustomerName, MobileNumber, Email) VALUES (?, ?, ?)", name, mobile, email);
+    /** Returns the new customer's number. */
+    public static int add(String name, String mobile, String email) throws UserMessage {
+        return Sql.transaction(con -> {
+            Sql.update(con, "INSERT INTO customer (CustomerName, MobileNumber, Email) VALUES (?, ?, ?)", name, mobile, email);
+            return Sql.list(con, "SELECT LAST_INSERT_ID()", rs -> rs.getInt(1)).get(0);
+        });
     }
 
     public static void update(int id, String name, String mobile, String email) throws UserMessage {

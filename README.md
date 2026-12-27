@@ -10,13 +10,13 @@
   <br />
 
   <p>
-    <a href="https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-WINDOWS_ZIP_(V1.0.0)-00e676?style=for-the-badge&labelColor=23272e&logo=windows&logoColor=white" alt="DOWNLOAD WINDOWS ZIP (V1.0.0)" /></a>
+    <a href="https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-WINDOWS_ZIP_(V2.0.0)-00e676?style=for-the-badge&labelColor=23272e&logo=windows&logoColor=white" alt="DOWNLOAD WINDOWS ZIP (V2.0.0)" /></a>
     &nbsp;
     <a href="https://damsarachethiyaa-dev.github.io/github-portfolio/#projects"><img src="https://img.shields.io/badge/PORTFOLIO-CASE_STUDY-7c4dff?style=for-the-badge&labelColor=23272e&logo=googlechrome&logoColor=white" alt="PORTFOLIO CASE STUDY" /></a>
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/JAVA-8_%7C_17_LTS-ED8B00?style=for-the-badge&labelColor=23272e&logo=openjdk&logoColor=white" alt="JAVA 8 | 17 LTS" />
+    <img src="https://img.shields.io/badge/JAVA-17_LTS-ED8B00?style=for-the-badge&labelColor=23272e&logo=openjdk&logoColor=white" alt="JAVA 17 LTS" />
     &nbsp;
     <img src="https://img.shields.io/badge/GUI-SWING_+_FLATLAF-5382a1?style=for-the-badge&labelColor=23272e" alt="GUI SWING + FLATLAF" />
     &nbsp;
@@ -38,152 +38,71 @@
 
 ---
 
-## 🎮 Quick Demo: Run Without Installing Java / NetBeans
+<p align="center"><img src="docs/screenshots/sell.png" alt="The till: products on the left, payment and number pad on the right" /></p>
 
-A pre-packaged standalone Windows binary with embedded JRE runtime is available directly in the [Releases](https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest):
+## Run it
 
-1. **Download:** [**`POS-Windows-v1.0.0.zip`**](https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest) (Standalone Windows Bundle).
-2. **Database:** Ensure your local MySQL service has the schema from [`database/POS_DB.sql`](database/POS_DB.sql) imported.
-3. **Launch:** Extract the zip and double-click `POS.exe` to run the application immediately!
+You need Windows and a MySQL 8 server. Java is included.
 
-#### Default Demo Credentials:
-| Account Type | Email | Password | Role |
-| :--- | :--- | :--- | :--- |
-| **System Admin** | `admin@pos.com` | `admin123` | Administrator |
-| **Manager / Cashier** | `damsara@pos.com` | `pass123` | Active Staff |
+1. Download the zip from the [latest release](https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest) and extract it.
+2. Open `POS.exe` and enter your MySQL user name and password. The app makes its own database.
+3. Create your admin account, or tick **fill it with a sample shop** to look around first.
 
----
+The sample shop's admin is `admin@pos.com` with the password `admin123`. Change it before real use.
 
-## ✨ Features
+**Coming from version 1?** Enter the same database name. Your products, customers, staff and bills are kept.
 
-- **🔐 Authentication & Role Management**
-  - Secure login with role-based permissions (`Admin`, `Cashier`).
-  - User status controls (`Active`, `Inactive`) to restrict disabled accounts.
-  - Full user management interface to create, edit, activate, or deactivate accounts.
+## What it does
 
-- **📦 Product & Inventory Tracking**
-  - Manage product catalogs with names, descriptions, unit prices, and stock quantities.
-  - Categorize products dynamically into custom categories.
-  - Instant search, filtering, and real-time stock updates upon purchase.
+- **Sell:** search by name or type a product number, change quantities, take cash or card. Cash shows the change to give.
+- **Correct stock:** a sale, its items and the stock change are saved together or not at all. Stock can't go below zero, even with several tills selling at once.
+- **Bills:** print an 80 mm receipt or open it as a PDF, now or months later. Admins can cancel a bill, which puts the stock back.
+- **Products:** prices, categories, restocking, and a low stock level for each product.
+- **Dashboard:** today's sales, the last 14 days, best sellers and what is running low.
+- **Two roles:** admins do everything. Cashiers sell, reprint bills and look after customers.
+- **Reports:** customer and staff lists as PDF, made with JasperReports.
 
-- **👥 Customer Management**
-  - Register and maintain customer records with contact numbers and emails.
-  - Link customer profiles to orders for billing history and analytics.
+| Orders | Products |
+| :---: | :---: |
+| ![Orders](docs/screenshots/orders.png) | ![Products](docs/screenshots/products.png) |
 
-- **🧾 Order Processing & POS Billing**
-  - Intuitive, fast checkout interface with dynamic cart tables.
-  - Automatic invoice number generation (`Bill-XXXXXXXX`).
-  - Total calculations with instant payment tracking and receipt printing.
-  - Real-time stock decrement upon order completion.
+### Keys
 
-- **📄 Reporting & PDF Generation**
-  - Built-in JasperReports templates (`.jrxml` & `.jasper`).
-  - Export customer summary reports and user activity reports to PDF.
-  - Instant digital invoice viewer and thermal receipt layout support.
-
-- **🎨 Modern Dark/Flat UI**
-  - Styled with **FlatLaf 3.6** for clean modern aesthetics.
-  - Custom rounded cards (`PanelRound`), smooth scrollbars (`ScrollBar`), and styled data tables.
-  - Flexible layout powered by **MigLayout**.
-
----
-
-## 🛠️ Technology Stack
-
-| Component | Technology / Library |
+| Key | What it does |
 | :--- | :--- |
-| **Language** | Java (JDK 8+) |
-| **GUI Framework** | Java Swing & AWT |
-| **Look & Feel** | FlatLaf 3.6 & Custom Swing Components |
-| **Layout Manager** | MigLayout 5.3 & AbsoluteLayout |
-| **Database** | MySQL 8.0 / MariaDB (JDBC Connector 8.0.18) |
-| **Reporting Engine** | JasperReports 6.21.5 & OpenPDF / iText |
-| **Build System** | Apache Ant (NetBeans project structure) |
+| <kbd>F2</kbd> | Go to the search box |
+| <kbd>Enter</kbd> | Add the highlighted product |
+| <kbd>F4</kbd> | Type the cash received |
+| <kbd>F12</kbd> | Complete the sale |
+| <kbd>Ctrl</kbd> + <kbd>1</kbd> to <kbd>7</kbd> | Switch pages |
 
----
+## Built with
 
-## 📁 Project Structure
+Java 17, Swing, FlatLaf, MigLayout, MySQL 8 (JDBC) and JasperReports.
 
 ```text
-POS/
-├── database/               # Database SQL schema, seed data, and report compilation utility
-│   ├── POS_DB.sql          # Complete MySQL schema & initial seed data
-│   └── CompileReports.java # Helper script to compile JasperReports (.jrxml -> .jasper)
-├── Documentation/          # Project documentation generators (SRS & Report scripts)
-├── lib/                    # All required JAR dependencies (FlatLaf, JasperReports, MySQL, etc.)
-├── nbproject/              # NetBeans project configuration and Ant build targets
-├── src/                    # Java source code
-│   └── JIAT/
-│       ├── Common/         # PDF generator & opener utilities
-│       ├── Component/      # Reusable modern UI components (Buttons, Panels, Tables, Scrollbars)
-│       ├── Connetion/      # MySQL JDBC connection provider & inventory utilities
-│       ├── Images/         # Application icons and graphic assets
-│       ├── Logger/         # Application logging utilities
-│       ├── Login/          # Main application forms (Login, Home, ManageProduct, ManageOrder, etc.)
-│       └── Report/         # JasperReports templates (.jrxml and compiled .jasper)
-├── build.xml               # Apache Ant master build file
-├── manifest.mf             # Application JAR manifest
-└── README.md
+src/JIAT/
+  Main.java     starts the app
+  Database/     connects to MySQL, makes and upgrades the tables
+  Dao/          all the SQL
+  Model/        products, bills, the cart
+  Ui/           the window and its pages
+  Report/       PDF templates
+  Common/       password hashing, log file
+test/JIAT/      tests that use a real MySQL server and the real window
+packaging/      makes the Windows app
 ```
 
----
+## Build from source
 
-## 🚀 Getting Started
+Open the folder in NetBeans and press Run, or:
 
-### Prerequisites
-
-- **Java Development Kit (JDK)**: Version 8 or higher (JDK 17+ recommended).
-- **MySQL Server**: Version 5.7 or 8.0+.
-- **IDE** (Optional): Apache NetBeans, IntelliJ IDEA, or Eclipse.
-
----
-
-### 1. Database Setup
-
-1. Start your local MySQL service.
-2. Open your favorite database management tool (MySQL Workbench, phpMyAdmin, DBeaver, or terminal).
-3. Import and execute the SQL script located at:
-   ```text
-   database/POS_DB.sql
-   ```
-   This will create the database `POS_DB` and populate initial tables and seed data.
-
-#### Default Admin Credentials (Seed Data):
-- **Email:** `admin@pos.com`
-- **Password:** `admin123`
-
----
-
-### 2. Configure Database Connection
-
-Open `src/JIAT/Connetion/ConnetionProvider.java` and adjust your MySQL connection parameters:
-
-```java
-private final String server = "localhost";
-private final String port = "3306";
-private final String database = "pos_system"; // or "POS_DB" based on your schema name
-private final String userName = "root";
-private final String password = "YOUR_DB_PASSWORD"; // Update with your local MySQL password
-```
-
----
-
-### 3. Build & Run
-
-#### Option A: Using Apache NetBeans (Recommended)
-1. Open NetBeans IDE.
-2. Go to **File** > **Open Project...** and select this repository folder.
-3. Right-click the project and select **Clean and Build**.
-4. Right-click the project and select **Run** (Main class: `JIAT.Login.Login`).
-
-#### Option B: Using Command Line (Ant)
 ```bash
-# Clean and compile the project
-ant clean compile
-
-# Run the application
-ant run
+ant clean jar
+powershell -ExecutionPolicy Bypass -File packaging/package.ps1
 ```
+
+The connection settings are saved in `db.properties` in the project folder or in `.pos-inventory` in your user folder. That file holds a password and is ignored by Git.
 
 ---
 

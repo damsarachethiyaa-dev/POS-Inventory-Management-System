@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- An 80 mm till receipt. The page grows with the number of items. -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="bill" pageWidth="227" pageHeight="400" columnWidth="199" leftMargin="14" rightMargin="14"
+              topMargin="16" bottomMargin="16" isIgnorePagination="true" whenNoDataType="AllSectionsNoDetail">
+    <parameter name="SHOP" class="java.lang.String"/>
+    <parameter name="NUMBER" class="java.lang.String"/>
+    <parameter name="DATE" class="java.lang.String"/>
+    <parameter name="CUSTOMER" class="java.lang.String"/>
+    <parameter name="CASHIER" class="java.lang.String"/>
+    <parameter name="TOTAL" class="java.lang.String"/>
+    <parameter name="PAYMENT" class="java.lang.String"/>
+    <parameter name="CASH" class="java.lang.String"/>
+    <parameter name="CHANGE" class="java.lang.String"/>
+    <parameter name="CANCELLED" class="java.lang.Boolean"/>
+    <field name="NAME" class="java.lang.String"/>
+    <field name="EACH" class="java.lang.String"/>
+    <field name="AMOUNT" class="java.lang.String"/>
+    <title>
+        <band height="92">
+            <textField textAdjust="StretchHeight"><reportElement x="0" y="0" width="199" height="22"/><textElement textAlignment="Center"><font fontName="SansSerif" size="14" isBold="true" pdfFontName="Helvetica-Bold"/></textElement><textFieldExpression><![CDATA[$P{SHOP}]]></textFieldExpression></textField>
+            <textField><reportElement positionType="Float" x="0" y="28" width="199" height="13"/><textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement><textFieldExpression><![CDATA[$P{NUMBER}]]></textFieldExpression></textField>
+            <textField isBlankWhenNull="true"><reportElement positionType="Float" x="99" y="28" width="100" height="13"/><textElement textAlignment="Right"><font fontName="SansSerif" size="9"/></textElement><textFieldExpression><![CDATA[$P{DATE}]]></textFieldExpression></textField>
+            <textField><reportElement positionType="Float" x="0" y="42" width="199" height="13"/><textElement><font fontName="SansSerif" size="9"/></textElement><textFieldExpression><![CDATA["Customer: " + $P{CUSTOMER}]]></textFieldExpression></textField>
+            <textField><reportElement positionType="Float" x="0" y="55" width="199" height="13" isRemoveLineWhenBlank="true"><printWhenExpression><![CDATA[$P{CASHIER} != null]]></printWhenExpression></reportElement><textElement><font fontName="SansSerif" size="9"/></textElement><textFieldExpression><![CDATA["Served by: " + $P{CASHIER}]]></textFieldExpression></textField>
+            <staticText><reportElement positionType="Float" x="0" y="69" width="199" height="14" forecolor="#C42B1C" isRemoveLineWhenBlank="true"><printWhenExpression><![CDATA[$P{CANCELLED}]]></printWhenExpression></reportElement><textElement><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement><text><![CDATA[CANCELLED]]></text></staticText>
+            <line><reportElement positionType="FixRelativeToBottom" x="0" y="87" width="199" height="1"/><graphicElement><pen lineWidth="0.6" lineStyle="Dashed"/></graphicElement></line>
+        </band>
+    </title>
+    <detail>
+        <band height="28">
+            <textField textAdjust="StretchHeight"><reportElement x="0" y="2" width="140" height="12"/><textElement><font fontName="SansSerif" size="9"/></textElement><textFieldExpression><![CDATA[$F{NAME}]]></textFieldExpression></textField>
+            <textField><reportElement x="140" y="2" width="59" height="12"/><textElement textAlignment="Right"><font fontName="SansSerif" size="9"/></textElement><textFieldExpression><![CDATA[$F{AMOUNT}]]></textFieldExpression></textField>
+            <textField><reportElement positionType="Float" x="0" y="14" width="140" height="12" forecolor="#555555"/><textElement><font fontName="SansSerif" size="8"/></textElement><textFieldExpression><![CDATA[$F{EACH}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+    <summary>
+        <band height="104">
+            <line><reportElement x="0" y="3" width="199" height="1"/><graphicElement><pen lineWidth="0.6" lineStyle="Dashed"/></graphicElement></line>
+            <staticText><reportElement x="0" y="12" width="70" height="20"/><textElement verticalAlignment="Bottom"><font fontName="SansSerif" size="11" isBold="true" pdfFontName="Helvetica-Bold"/></textElement><text><![CDATA[Total Rs]]></text></staticText>
+            <textField><reportElement x="70" y="10" width="129" height="22"/><textElement textAlignment="Right" verticalAlignment="Bottom"><font fontName="SansSerif" size="16" isBold="true" pdfFontName="Helvetica-Bold"/></textElement><textFieldExpression><![CDATA[$P{TOTAL}]]></textFieldExpression></textField>
+            <textField><reportElement x="0" y="39" width="100" height="13" isRemoveLineWhenBlank="true"><printWhenExpression><![CDATA[$P{PAYMENT} != null]]></printWhenExpression></reportElement><textElement><font fontName="SansSerif" size="9"/></textElement><textFieldExpression><![CDATA[$P{CASH} == null ? "Paid by card" : "Cash"]]></textFieldExpression></textField>
+            <textField><reportElement x="100" y="39" width="99" height="13" isRemoveLineWhenBlank="true"><printWhenExpression><![CDATA[$P{PAYMENT} != null]]></printWhenExpression></reportElement><textElement textAlignment="Right"><font fontName="SansSerif" size="9"/></textElement><textFieldExpression><![CDATA[$P{CASH} == null ? $P{TOTAL} : $P{CASH}]]></textFieldExpression></textField>
+            <staticText><reportElement x="0" y="52" width="100" height="13" isRemoveLineWhenBlank="true"><printWhenExpression><![CDATA[$P{CASH} != null]]></printWhenExpression></reportElement><textElement><font fontName="SansSerif" size="9"/></textElement><text><![CDATA[Change]]></text></staticText>
+            <textField><reportElement x="100" y="52" width="99" height="13" isRemoveLineWhenBlank="true"><printWhenExpression><![CDATA[$P{CASH} != null]]></printWhenExpression></reportElement><textElement textAlignment="Right"><font fontName="SansSerif" size="9"/></textElement><textFieldExpression><![CDATA[$P{CHANGE}]]></textFieldExpression></textField>
+            <staticText><reportElement positionType="Float" x="0" y="82" width="199" height="14"/><textElement textAlignment="Center"><font fontName="SansSerif" size="9"/></textElement><text><![CDATA[Thank you, please come again]]></text></staticText>
+        </band>
+    </summary>
+</jasperReport>
