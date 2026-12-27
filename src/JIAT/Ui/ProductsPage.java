@@ -42,7 +42,11 @@ final class ProductsPage extends ListPage<Product> {
                 return this;
             }
         });
-        category.addActionListener(e -> categoryField.problem(null));
+        category.addActionListener(e -> {
+            if (!changing) {
+                categoryField.problem(null);
+            }
+        });
         lowOnly.addActionListener(e -> filter());
         show.addItem(EVERY);
         show.setMaximumRowCount(14);

@@ -8,14 +8,14 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.logging.SimpleFormatter;
 
-/** Writes problems to pos.log in the settings folder, keeping at most two files of 1 MB. */
+/** Writes problems to pos.log in the settings folder, which starts again after 2 MB. */
 public final class Log {
 
     private static final Logger LOGGER = Logger.getLogger("pos");
 
     static {
         try {
-            FileHandler handler = new FileHandler(file().getPath().replace("%", "%%"), 1_000_000, 2, true);
+            FileHandler handler = new FileHandler(file().getPath().replace("%", "%%"), 2_000_000, 1, true);
             handler.setFormatter(new SimpleFormatter());
             LOGGER.addHandler(handler);
         } catch (IOException e) {

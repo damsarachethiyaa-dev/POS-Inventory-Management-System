@@ -76,6 +76,8 @@ public class UiTest {
             dashboard();
             cashier();
             smallWindow();
+            leaveMidSale();
+            emptyShop(s);
         } catch (Throwable e) {
             e.printStackTrace();
             shot("99-stopped-here");
@@ -341,6 +343,93 @@ public class UiTest {
         }
     }
 
+    private static void leaveMidSale() throws Exception {
+        click("Walk-in Customer");
+        Window picker = question();
+        typeIn(picker, "Name or phone number", "sanduni");
+        Thread.sleep(150);
+        shot(picker, "19-customer");
+        clickIn(picker, "Use this customer");
+        waitFor("a customer is chosen", () -> button("Sanduni Herath") != null);
+        click("Sanduni Herath");
+        picker = question();
+        clickIn(picker, "New customer");
+        clickIn(picker, "Save and use");
+        Window open = picker;
+        check("a new customer needs a name", open.isShowing());
+        typeIn(open, "Name", "Quick Customer");
+        shot(open, "20-new-customer");
+        clickIn(open, "Save and use");
+        waitFor("a new customer is used", () -> button("Quick Customer") != null && CustomerDao.all().size() == 17);
+        answer("Sign out", "Go back", "21-leave");
+        check("the sale is kept", button("Complete sale") != null && button("Complete sale").isEnabled());
+        click("Complete sale");
+        waitFor("the last sale is saved", () -> hasLabel("Sale saved"));
+        waitFor("the sale goes to that customer", () -> OrderDao.since(null).get(0).customerName().equals("Quick Customer"));
+        click("Sign out");
+        waitFor("signing out after the sale asks nothing", () -> button("Sign in") != null);
+    }
+
+    private static void emptyShop(Settings s) throws Exception {
+        click("Change the MySQL connection");
+        waitFor("the settings open", () -> button("Connect") != null);
+        type("Database", DB + "2");
+        click("Connect");
+        waitFor("an empty shop asks for its first admin", () -> button("Create account") != null);
+        type("Your name", "First Admin");
+        type("Email (used to sign in)", "me@shop.lk");
+        type("Password", "secret99");
+        settle();
+        shot("22-first-admin");
+        click("Create account");
+        waitFor("the empty till opens", () -> button("Complete sale") != null && button("Walk-in Customer") != null);
+        settle();
+        shot("23-empty-shop");
+        click("Dashboard");
+        waitFor("the empty dashboard opens", () -> hasLabel("Nothing is running low."));
+        settle();
+        shot("24-empty-dashboard");
+        click("Products");
+        waitFor("no products yet", () -> table() != null && table().getRowCount() == 0);
+        type("Name", "First Thing");
+        type("Price (Rs)", "10");
+        click("Add product");
+        waitFor("it says a category comes first", () -> hasText("Add a category first"));
+    }
+
+    private static Window question() throws Exception {
+        long end = System.currentTimeMillis() + 3000;
+        while (System.currentTimeMillis() < end) {
+            for (Window w : window.getOwnedWindows()) {
+                if (w instanceof Dialog && w.isShowing()) {
+                    Thread.sleep(150);
+                    return w;
+                }
+            }
+            Thread.sleep(25);
+        }
+        throw new IllegalStateException("No dialog appeared");
+    }
+
+    private static void clickIn(Window w, String text) throws Exception {
+        AbstractButton b = all(w).stream().filter(AbstractButton.class::isInstance).map(AbstractButton.class::cast)
+                .filter(x -> text.equals(x.getText())).findFirst().orElseThrow();
+        SwingUtilities.invokeLater(b::doClick);
+        Thread.sleep(150);
+    }
+
+    private static void typeIn(Window w, String name, String text) throws Exception {
+        for (Component c : all(w)) {
+            JTextField f = c instanceof JTextField t && name.equals(t.getAccessibleContext().getAccessibleName()) ? t
+                    : c instanceof JLabel l && name.equals(l.getText()) && l.getLabelFor() instanceof JTextField t2 ? t2 : null;
+            if (f != null) {
+                SwingUtilities.invokeAndWait(() -> f.setText(text));
+                return;
+            }
+        }
+        throw new IllegalStateException("No field called " + name);
+    }
+
     // ---- Small helpers -----------------------------------------------------
 
     interface Check extends Callable<Boolean> {
@@ -507,6 +596,7 @@ public class UiTest {
                 + "/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC", s.user(), s.password());
              Statement st = con.createStatement()) {
             st.executeUpdate("DROP DATABASE IF EXISTS " + DB);
+            st.executeUpdate("DROP DATABASE IF EXISTS " + DB + "2");
         }
     }
 }

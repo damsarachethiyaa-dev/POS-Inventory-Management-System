@@ -167,7 +167,7 @@ final class Widgets {
         JPanel p = new JPanel(new MigLayout("insets 6 26 22 26, wrap 1, gap 0", "[400!, fill]"));
         JDialog dialog = dialog(where, "", p);
         JButton ok = danger(action);
-        JButton no = primary("Keep it");
+        JButton no = primary("Go back");
         ok.addActionListener(e -> {
             yes[0] = true;
             dialog.dispose();
