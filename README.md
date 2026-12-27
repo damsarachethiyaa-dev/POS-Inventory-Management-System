@@ -10,9 +10,9 @@
   <br />
 
   <p>
-    <a href="https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-WINDOWS_ZIP_(V2.0.0)-00e676?style=for-the-badge&labelColor=23272e&logo=windows&logoColor=white" alt="DOWNLOAD WINDOWS ZIP (V2.0.0)" /></a>
+    <a href="https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest/download/POS-Windows.zip"><img src="https://img.shields.io/badge/DOWNLOAD-WINDOWS_ZIP_(V2.0.0)-00e676?style=for-the-badge&labelColor=23272e&logo=windows&logoColor=white" alt="DOWNLOAD WINDOWS ZIP (V2.0.0)" /></a>
     &nbsp;
-    <a href="https://damsarachethiyaa-dev.github.io/github-portfolio/#projects"><img src="https://img.shields.io/badge/PORTFOLIO-CASE_STUDY-7c4dff?style=for-the-badge&labelColor=23272e&logo=googlechrome&logoColor=white" alt="PORTFOLIO CASE STUDY" /></a>
+    <a href="https://damsarachethiyaa-dev.github.io/github-portfolio/#inventory"><img src="https://img.shields.io/badge/PORTFOLIO-CASE_STUDY-7c4dff?style=for-the-badge&labelColor=23272e&logo=googlechrome&logoColor=white" alt="PORTFOLIO CASE STUDY" /></a>
   </p>
 
   <p>
@@ -44,7 +44,7 @@
 
 You need Windows and a MySQL 8 server. Java is included.
 
-1. Download the zip from the [latest release](https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest) and extract it.
+1. Download [POS-Windows.zip](https://github.com/damsarachethiyaa-dev/POS-Inventory-Management-System/releases/latest/download/POS-Windows.zip) and extract it.
 2. Open `POS.exe` and enter your MySQL user name and password. The app makes its own database.
 3. Create your admin account, or tick **fill it with a sample shop** to look around first.
 
