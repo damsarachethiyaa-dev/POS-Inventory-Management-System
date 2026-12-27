@@ -572,6 +572,8 @@ public class UiTest {
 
     private static void shot(Window w, String name) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
+            // Messages from the step before don't belong in the picture.
+            all(((javax.swing.RootPaneContainer) w).getRootPane()).stream().filter(Toast.class::isInstance).forEach(t -> t.setVisible(false));
             double scale = w.getGraphicsConfiguration().getDefaultTransform().getScaleX();
             Component root = ((javax.swing.RootPaneContainer) w).getRootPane();
             BufferedImage image = new BufferedImage((int) (root.getWidth() * scale), (int) (root.getHeight() * scale), BufferedImage.TYPE_INT_RGB);

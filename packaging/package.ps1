@@ -18,5 +18,5 @@ if ($LASTEXITCODE -ne 0) { throw "jpackage failed" }
 Remove-Item $parts -Recurse -Force
 # A settings file holds a password, so it must never be inside a release.
 if (Get-ChildItem "$out\POS" -Recurse -Filter "db.properties") { throw "db.properties is in the package" }
-Compress-Archive "$out\POS" "$out\POS-Windows-v$Version.zip"
-Get-Item "$out\POS-Windows-v$Version.zip" | Select-Object Name, Length
+Compress-Archive "$out\POS" "$out\POS-Windows.zip"
+Get-Item "$out\POS-Windows.zip" | Select-Object Name, Length
